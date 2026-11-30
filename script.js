@@ -1,7 +1,8 @@
 
 /* ==========================================
-   ROAMX — GOLD CINEMATIC AUDIO ENGINE
+   ROAMX — GOLD CINEMATIC EXPERIENCE
    NSITE 2K26 EXPO EDITION
+   ORIGINAL SOUNDTRACK INTEGRATION
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -18,317 +19,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const soundIcon = document.getElementById("soundIcon");
     const soundText = document.getElementById("soundText");
 
+    // ORIGINAL DOWNLOADED SOUNDTRACK
+    const roamxMusic = document.getElementById("roamxMusic");
+
     let currentScene = 0;
     let soundEnabled = false;
-    let audioContext = null;
-    let masterGain = null;
-    let musicGain = null;
-    let musicStarted = false;
-    let musicTimer = null;
-    let musicStep = 0;
 
     const totalScenes = scenes.length;
 
     /* ======================================
-       AUDIO INITIALIZATION
-    ====================================== */
-
-    function initializeAudio() {
-
-        if (audioContext) return;
-
-        const AudioEngine =
-            window.AudioContext || window.webkitAudioContext;
-
-        if (!AudioEngine) {
-            console.warn("Web Audio is not supported.");
-            return;
-        }
-
-        audioContext = new AudioEngine();
-
-        masterGain = audioContext.createGain();
-        masterGain.gain.value = 0;
-
-        masterGain.connect(audioContext.destination);
-
-        musicGain = audioContext.createGain();
-        musicGain.gain.value = 0.65;
-
-        musicGain.connect(masterGain);
-
-    }
-
-    function setVolume(value) {
-
-        if (!masterGain || !audioContext) return;
-
-        masterGain.gain.cancelScheduledValues(audioContext.currentTime);
-
-        masterGain.gain.setTargetAtTime(
-            value,
-            audioContext.currentTime,
-            0.12
-        );
-
-    }
-
-    /* ======================================
-       CINEMATIC BACKGROUND MUSIC
-       ORIGINAL SYNTHESIZED TECH SOUNDTRACK
-    ====================================== */
-
-    function startBackgroundMusic() {
-
-        if (!audioContext || musicStarted) return;
-
-        musicStarted = true;
-
-        const now = audioContext.currentTime;
-
-        // Deep cinematic atmospheric foundation
-
-        const droneFrequencies = [55, 82.41, 110, 164.81];
-
-        droneFrequencies.forEach((frequency, index) => {
-
-            const oscillator = audioContext.createOscillator();
-            const gain = audioContext.createGain();
-
-            oscillator.type = index === 1 ? "triangle" : "sine";
-
-            oscillator.frequency.value = frequency;
-
-            gain.gain.value = [0.12, 0.035, 0.055, 0.018][index];
-
-            oscillator.connect(gain);
-            gain.connect(musicGain);
-
-            oscillator.start(now);
-
-        });
-
-        // Soft atmospheric shimmer
-
-        const shimmer = audioContext.createOscillator();
-        const shimmerGain = audioContext.createGain();
-
-        shimmer.type = "sine";
-        shimmer.frequency.value = 440;
-
-        shimmerGain.gain.value = 0.012;
-
-        shimmer.connect(shimmerGain);
-        shimmerGain.connect(musicGain);
-
-        shimmer.start();
-
-        // Slow pulsing electronic atmosphere
-
-        const lfo = audioContext.createOscillator();
-        const lfoGain = audioContext.createGain();
-
-        lfo.frequency.value = 0.12;
-        lfoGain.gain.value = 0.025;
-
-        lfo.connect(lfoGain);
-        lfoGain.connect(shimmerGain.gain);
-
-        lfo.start();
-
-        // Cinematic electronic musical sequence
-
-        const notes = [
-            220, 261.63, 329.63, 392,
-            329.63, 261.63, 293.66, 392,
-            440, 392, 329.63, 261.63,
-            220, 293.66, 349.23, 440
-        ];
-
-        function playMusicNote() {
-
-            if (!soundEnabled || !audioContext) return;
-
-            const frequency = notes[musicStep % notes.length];
-
-            const oscillator = audioContext.createOscillator();
-            const gain = audioContext.createGain();
-
-            const time = audioContext.currentTime;
-
-            oscillator.type = "sine";
-
-            oscillator.frequency.setValueAtTime(
-                frequency,
-                time
-            );
-
-            gain.gain.setValueAtTime(0.001, time);
-
-            gain.gain.exponentialRampToValueAtTime(
-                0.022,
-                time + 0.08
-            );
-
-            gain.gain.exponentialRampToValueAtTime(
-                0.001,
-                time + 0.58
-            );
-
-            oscillator.connect(gain);
-            gain.connect(musicGain);
-
-            oscillator.start(time);
-            oscillator.stop(time + 0.62);
-
-            musicStep++;
-
-        }
-
-        playMusicNote();
-
-        musicTimer = setInterval(playMusicNote, 650);
-
-    }
-
-    /* ======================================
-       SCI-FI SLICING / WHOOSH SOUND
-    ====================================== */
-
-    function playSliceSound() {
-
-        if (!soundEnabled || !audioContext) return;
-
-        const duration = 0.32;
-        const sampleCount = Math.floor(
-            audioContext.sampleRate * duration
-        );
-
-        const buffer = audioContext.createBuffer(
-            1,
-            sampleCount,
-            audioContext.sampleRate
-        );
-
-        const data = buffer.getChannelData(0);
-
-        for (let i = 0; i < sampleCount; i++) {
-
-            const progress = i / sampleCount;
-
-            const envelope = Math.sin(Math.PI * progress);
-
-            data[i] = (Math.random() * 2 - 1) * envelope;
-
-        }
-
-        const source = audioContext.createBufferSource();
-        const filter = audioContext.createBiquadFilter();
-        const gain = audioContext.createGain();
-
-        const now = audioContext.currentTime;
-
-        source.buffer = buffer;
-
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(4500, now);
-        filter.frequency.exponentialRampToValueAtTime(
-            700,
-            now + duration
-        );
-
-        filter.Q.value = 0.7;
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.11, now + 0.045);
-        gain.gain.exponentialRampToValueAtTime(
-            0.001,
-            now + duration
-        );
-
-        source.connect(filter);
-        filter.connect(gain);
-        gain.connect(masterGain);
-
-        source.start(now);
-        source.stop(now + duration);
-
-    }
-
-    /* ======================================
-       METALLIC CARD IMPACT
-    ====================================== */
-
-    function playImpact() {
-
-        if (!soundEnabled || !audioContext) return;
-
-        const now = audioContext.currentTime;
-
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-
-        oscillator.type = "triangle";
-
-        oscillator.frequency.setValueAtTime(180, now);
-        oscillator.frequency.exponentialRampToValueAtTime(
-            65,
-            now + 0.4
-        );
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.13, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(
-            0.001,
-            now + 0.45
-        );
-
-        oscillator.connect(gain);
-        gain.connect(masterGain);
-
-        oscillator.start(now);
-        oscillator.stop(now + 0.5);
-
-    }
-
-    /* ======================================
-       DEEP FINAL REVEAL IMPACT
-    ====================================== */
-
-    function playFinalImpact() {
-
-        if (!soundEnabled || !audioContext) return;
-
-        const now = audioContext.currentTime;
-
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-
-        oscillator.type = "sine";
-
-        oscillator.frequency.setValueAtTime(85, now);
-        oscillator.frequency.exponentialRampToValueAtTime(
-            32,
-            now + 1.1
-        );
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.22, now + 0.04);
-        gain.gain.exponentialRampToValueAtTime(
-            0.001,
-            now + 1.25
-        );
-
-        oscillator.connect(gain);
-        gain.connect(masterGain);
-
-        oscillator.start(now);
-        oscillator.stop(now + 1.3);
-
-    }
-
-    /* ======================================
-       SOUND CONTROL
+       ORIGINAL SOUNDTRACK ENGINE
     ====================================== */
 
     function updateSoundUI() {
@@ -340,39 +40,69 @@ document.addEventListener("DOMContentLoaded", () => {
 
         soundToggle.setAttribute(
             "aria-label",
-            soundEnabled ? "Mute sound" : "Enable sound"
+            soundEnabled ? "Mute soundtrack" : "Enable soundtrack"
+        );
+
+    }
+
+    if (roamxMusic) {
+
+        roamxMusic.loop = true;
+        roamxMusic.volume = 0.75;
+        roamxMusic.preload = "auto";
+
+        roamxMusic.addEventListener("error", () => {
+            console.error(
+                "ROAMX soundtrack could not load. Check roamx-theme.mp3."
+            );
+        });
+
+    } else {
+
+        console.error(
+            "ROAMX soundtrack element missing. Add the audio element to index.html."
         );
 
     }
 
     soundToggle.addEventListener("click", async () => {
 
-        initializeAudio();
+        if (!roamxMusic) return;
 
-        if (!audioContext) return;
+        if (!soundEnabled) {
 
-        if (audioContext.state === "suspended") {
-            await audioContext.resume();
-        }
+            try {
 
-        soundEnabled = !soundEnabled;
+                await roamxMusic.play();
 
-        if (soundEnabled) {
+                soundEnabled = true;
+                updateSoundUI();
 
-            setVolume(0.85);
+                console.log("ROAMX original soundtrack started.");
 
-            startBackgroundMusic();
+            } catch (error) {
 
-            // Musical welcome confirmation
-            playFinalImpact();
+                soundEnabled = false;
+                updateSoundUI();
+
+                console.error(
+                    "Unable to play ROAMX soundtrack:",
+                    error
+                );
+
+            }
 
         } else {
 
-            setVolume(0);
+            roamxMusic.pause();
+
+            soundEnabled = false;
+
+            updateSoundUI();
+
+            console.log("ROAMX soundtrack paused.");
 
         }
-
-        updateSoundUI();
 
     });
 
@@ -389,9 +119,6 @@ document.addEventListener("DOMContentLoaded", () => {
         cards.forEach((card, index) => {
 
             setTimeout(() => {
-
-                // Sharp cinematic slicing sound
-                playSliceSound();
 
                 card.animate([
 
@@ -420,9 +147,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     fill: "both"
 
                 });
-
-                // Impact when the card lands
-                setTimeout(playImpact, 750);
 
             }, index * 220);
 
@@ -505,15 +229,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (index === 2) {
             animateFeatures();
-        }
-
-        if (index === 6 && previousIndex !== 6) {
-            playFinalImpact();
-        }
-
-        // Cinematic transition sound
-        if (previousIndex !== index) {
-            playSliceSound();
         }
 
     }
@@ -782,7 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     console.log(
-        "%cNSITE 2K26 | SOUND ENGINE INITIALIZED",
+        "%cNSITE 2K26 | ORIGINAL SOUNDTRACK READY",
         "color:#e8d2a0;font-size:12px"
     );
 
