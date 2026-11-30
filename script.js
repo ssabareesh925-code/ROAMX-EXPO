@@ -1,7 +1,7 @@
 
 /* ==========================================
-   ROAMX — NSITE 2K26
-   CINEMATIC EXPERIENCE ENGINE
+   ROAMX — GOLD CINEMATIC AUDIO ENGINE
+   NSITE 2K26 EXPO EDITION
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -21,67 +21,521 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentScene = 0;
     let soundEnabled = false;
     let audioContext = null;
+    let masterGain = null;
+    let musicGain = null;
+    let musicStarted = false;
+    let musicTimer = null;
+    let musicStep = 0;
 
     const totalScenes = scenes.length;
 
     /* ======================================
-       CINEMATIC SCENE NAVIGATION
+       AUDIO INITIALIZATION
+    ====================================== */
+
+    function initializeAudio() {
+
+        if (audioContext) return;
+
+        const AudioEngine =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioEngine) {
+            console.warn("Web Audio is not supported.");
+            return;
+        }
+
+        audioContext = new AudioEngine();
+
+        masterGain = audioContext.createGain();
+        masterGain.gain.value = 0;
+
+        masterGain.connect(audioContext.destination);
+
+        musicGain = audioContext.createGain();
+        musicGain.gain.value = 0.65;
+
+        musicGain.connect(masterGain);
+
+    }
+
+    function setVolume(value) {
+
+        if (!masterGain || !audioContext) return;
+
+        masterGain.gain.cancelScheduledValues(audioContext.currentTime);
+
+        masterGain.gain.setTargetAtTime(
+            value,
+            audioContext.currentTime,
+            0.12
+        );
+
+    }
+
+    /* ======================================
+       CINEMATIC BACKGROUND MUSIC
+       ORIGINAL SYNTHESIZED TECH SOUNDTRACK
+    ====================================== */
+
+    function startBackgroundMusic() {
+
+        if (!audioContext || musicStarted) return;
+
+        musicStarted = true;
+
+        const now = audioContext.currentTime;
+
+        // Deep cinematic atmospheric foundation
+
+        const droneFrequencies = [55, 82.41, 110, 164.81];
+
+        droneFrequencies.forEach((frequency, index) => {
+
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            oscillator.type = index === 1 ? "triangle" : "sine";
+
+            oscillator.frequency.value = frequency;
+
+            gain.gain.value = [0.12, 0.035, 0.055, 0.018][index];
+
+            oscillator.connect(gain);
+            gain.connect(musicGain);
+
+            oscillator.start(now);
+
+        });
+
+        // Soft atmospheric shimmer
+
+        const shimmer = audioContext.createOscillator();
+        const shimmerGain = audioContext.createGain();
+
+        shimmer.type = "sine";
+        shimmer.frequency.value = 440;
+
+        shimmerGain.gain.value = 0.012;
+
+        shimmer.connect(shimmerGain);
+        shimmerGain.connect(musicGain);
+
+        shimmer.start();
+
+        // Slow pulsing electronic atmosphere
+
+        const lfo = audioContext.createOscillator();
+        const lfoGain = audioContext.createGain();
+
+        lfo.frequency.value = 0.12;
+        lfoGain.gain.value = 0.025;
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(shimmerGain.gain);
+
+        lfo.start();
+
+        // Cinematic electronic musical sequence
+
+        const notes = [
+            220, 261.63, 329.63, 392,
+            329.63, 261.63, 293.66, 392,
+            440, 392, 329.63, 261.63,
+            220, 293.66, 349.23, 440
+        ];
+
+        function playMusicNote() {
+
+            if (!soundEnabled || !audioContext) return;
+
+            const frequency = notes[musicStep % notes.length];
+
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            const time = audioContext.currentTime;
+
+            oscillator.type = "sine";
+
+            oscillator.frequency.setValueAtTime(
+                frequency,
+                time
+            );
+
+            gain.gain.setValueAtTime(0.001, time);
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.022,
+                time + 0.08
+            );
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.001,
+                time + 0.58
+            );
+
+            oscillator.connect(gain);
+            gain.connect(musicGain);
+
+            oscillator.start(time);
+            oscillator.stop(time + 0.62);
+
+            musicStep++;
+
+        }
+
+        playMusicNote();
+
+        musicTimer = setInterval(playMusicNote, 650);
+
+    }
+
+    /* ======================================
+       SCI-FI SLICING / WHOOSH SOUND
+    ====================================== */
+
+    function playSliceSound() {
+
+        if (!soundEnabled || !audioContext) return;
+
+        const duration = 0.32;
+        const sampleCount = Math.floor(
+            audioContext.sampleRate * duration
+        );
+
+        const buffer = audioContext.createBuffer(
+            1,
+            sampleCount,
+            audioContext.sampleRate
+        );
+
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < sampleCount; i++) {
+
+            const progress = i / sampleCount;
+
+            const envelope = Math.sin(Math.PI * progress);
+
+            data[i] = (Math.random() * 2 - 1) * envelope;
+
+        }
+
+        const source = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const gain = audioContext.createGain();
+
+        const now = audioContext.currentTime;
+
+        source.buffer = buffer;
+
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(4500, now);
+        filter.frequency.exponentialRampToValueAtTime(
+            700,
+            now + duration
+        );
+
+        filter.Q.value = 0.7;
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.045);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            now + duration
+        );
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        source.start(now);
+        source.stop(now + duration);
+
+    }
+
+    /* ======================================
+       METALLIC CARD IMPACT
+    ====================================== */
+
+    function playImpact() {
+
+        if (!soundEnabled || !audioContext) return;
+
+        const now = audioContext.currentTime;
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "triangle";
+
+        oscillator.frequency.setValueAtTime(180, now);
+        oscillator.frequency.exponentialRampToValueAtTime(
+            65,
+            now + 0.4
+        );
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.13, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            now + 0.45
+        );
+
+        oscillator.connect(gain);
+        gain.connect(masterGain);
+
+        oscillator.start(now);
+        oscillator.stop(now + 0.5);
+
+    }
+
+    /* ======================================
+       DEEP FINAL REVEAL IMPACT
+    ====================================== */
+
+    function playFinalImpact() {
+
+        if (!soundEnabled || !audioContext) return;
+
+        const now = audioContext.currentTime;
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "sine";
+
+        oscillator.frequency.setValueAtTime(85, now);
+        oscillator.frequency.exponentialRampToValueAtTime(
+            32,
+            now + 1.1
+        );
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            now + 1.25
+        );
+
+        oscillator.connect(gain);
+        gain.connect(masterGain);
+
+        oscillator.start(now);
+        oscillator.stop(now + 1.3);
+
+    }
+
+    /* ======================================
+       SOUND CONTROL
+    ====================================== */
+
+    function updateSoundUI() {
+
+        soundIcon.textContent = soundEnabled ? "♫" : "♪";
+
+        soundText.textContent =
+            soundEnabled ? "SOUND ON" : "SOUND OFF";
+
+        soundToggle.setAttribute(
+            "aria-label",
+            soundEnabled ? "Mute sound" : "Enable sound"
+        );
+
+    }
+
+    soundToggle.addEventListener("click", async () => {
+
+        initializeAudio();
+
+        if (!audioContext) return;
+
+        if (audioContext.state === "suspended") {
+            await audioContext.resume();
+        }
+
+        soundEnabled = !soundEnabled;
+
+        if (soundEnabled) {
+
+            setVolume(0.85);
+
+            startBackgroundMusic();
+
+            // Musical welcome confirmation
+            playFinalImpact();
+
+        } else {
+
+            setVolume(0);
+
+        }
+
+        updateSoundUI();
+
+    });
+
+    /* ======================================
+       CINEMATIC FEATURE ENTRANCE
+    ====================================== */
+
+    function animateFeatures() {
+
+        const cards = [
+            ...document.querySelectorAll(".feature-card")
+        ];
+
+        cards.forEach((card, index) => {
+
+            setTimeout(() => {
+
+                // Sharp cinematic slicing sound
+                playSliceSound();
+
+                card.animate([
+
+                    {
+                        opacity: 0,
+                        transform:
+                            `translate3d(${index % 2 === 0 ? -180 : 180}px,
+                            -250px, -400px)
+                            rotateX(65deg)
+                            rotateZ(${index % 2 === 0 ? -65 : 65}deg)
+                            scale(.3)`,
+                        filter: "blur(15px)"
+                    },
+
+                    {
+                        opacity: 1,
+                        transform:
+                            "translate3d(0,0,0) rotateX(0) rotateZ(0) scale(1)",
+                        filter: "blur(0)"
+                    }
+
+                ], {
+
+                    duration: 1150,
+                    easing: "cubic-bezier(.16,1,.3,1)",
+                    fill: "both"
+
+                });
+
+                // Impact when the card lands
+                setTimeout(playImpact, 750);
+
+            }, index * 220);
+
+        });
+
+    }
+
+    /* ======================================
+       TEXT REVEAL ANIMATIONS
+    ====================================== */
+
+    function animateSceneText(scene) {
+
+        const elements = scene.querySelectorAll(
+            ".eyebrow, .cinematic-heading, .profile-name, " +
+            ".college-title, .final-logo, .large-description"
+        );
+
+        elements.forEach((element, index) => {
+
+            element.animate([
+
+                {
+                    opacity: 0,
+                    transform: "translateY(25px)",
+                    filter: "blur(8px)"
+                },
+
+                {
+                    opacity: 1,
+                    transform: "translateY(0)",
+                    filter: "blur(0)"
+                }
+
+            ], {
+
+                duration: 950,
+                delay: index * 150,
+                easing: "cubic-bezier(.16,1,.3,1)",
+                fill: "both"
+
+            });
+
+        });
+
+    }
+
+    /* ======================================
+       SCENE NAVIGATION
     ====================================== */
 
     function showScene(index) {
 
         if (index < 0 || index >= totalScenes) return;
 
-        scenes.forEach((scene, i) => {
+        const previousIndex = currentScene;
 
+        scenes.forEach(scene => {
             scene.classList.remove("active");
-
-            if (i === index) {
-                scene.classList.add("active");
-            }
-
         });
+
+        scenes[index].classList.add("active");
 
         currentScene = index;
 
         progressBar.style.width =
-            `${((currentScene + 1) / totalScenes) * 100}%`;
+            `${((index + 1) / totalScenes) * 100}%`;
 
-        document.querySelectorAll(".scene-counter").forEach(counter => {
-            counter.style.opacity = "0";
+        scenes.forEach((scene, i) => {
+
+            const counter = scene.querySelector(".scene-counter");
+
+            if (counter) {
+                counter.style.opacity = i === index ? "1" : "0";
+            }
+
         });
 
-        const activeCounter =
-            scenes[currentScene].querySelector(".scene-counter");
+        animateSceneText(scenes[index]);
 
-        if (activeCounter) {
-            activeCounter.style.opacity = "1";
+        if (index === 2) {
+            animateFeatures();
         }
 
-        animateScene(currentScene);
+        if (index === 6 && previousIndex !== 6) {
+            playFinalImpact();
+        }
 
-        if (soundEnabled) {
-            playTransitionSound();
+        // Cinematic transition sound
+        if (previousIndex !== index) {
+            playSliceSound();
         }
 
     }
 
     function nextScene() {
+
         if (currentScene < totalScenes - 1) {
             showScene(currentScene + 1);
         }
+
     }
 
     function previousScene() {
+
         if (currentScene > 0) {
             showScene(currentScene - 1);
         }
+
     }
 
     nextButton.addEventListener("click", nextScene);
-
     previousButton.addEventListener("click", previousScene);
-
 
     /* ======================================
        INDIVIDUAL SCENE BUTTONS
@@ -105,9 +559,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
-
     /* ======================================
-       KEYBOARD NAVIGATION
+       KEYBOARD CONTROLS
     ====================================== */
 
     document.addEventListener("keydown", event => {
@@ -135,12 +588,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 break;
 
             case "Home":
-                event.preventDefault();
                 showScene(0);
                 break;
 
             case "End":
-                event.preventDefault();
                 showScene(totalScenes - 1);
                 break;
 
@@ -149,16 +600,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 toggleFullscreen();
                 break;
 
-            case "Escape":
-                break;
-
         }
 
     });
 
-
     /* ======================================
-       FULLSCREEN EXPERIENCE
+       FULLSCREEN CONTROL
     ====================================== */
 
     async function toggleFullscreen() {
@@ -192,9 +639,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
-
     /* ======================================
-       GOLDEN PARTICLE UNIVERSE
+       GOLDEN PARTICLE SYSTEM
     ====================================== */
 
     const canvas = document.getElementById("particleCanvas");
@@ -209,7 +655,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function resizeCanvas() {
 
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const ratio = Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
 
         width = window.innerWidth;
         height = window.innerHeight;
@@ -233,6 +682,7 @@ document.addEventListener("DOMContentLoaded", () => {
         reset(initial = false) {
 
             this.x = Math.random() * width;
+
             this.y = initial
                 ? Math.random() * height
                 : height + 10;
@@ -240,13 +690,12 @@ document.addEventListener("DOMContentLoaded", () => {
             this.size = Math.random() * 2.1 + .3;
 
             this.speedY = Math.random() * .55 + .12;
+
             this.speedX = (Math.random() - .5) * .35;
 
             this.opacity = Math.random() * .65 + .15;
 
             this.phase = Math.random() * Math.PI * 2;
-
-            this.twinkle = Math.random() * .025 + .005;
 
         }
 
@@ -258,8 +707,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             this.phase += .012;
 
-            this.opacity += Math.sin(this.phase) * this.twinkle;
-
             if (this.y < -10) {
                 this.reset();
             }
@@ -267,11 +714,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         draw() {
-
-            const alpha = Math.max(
-                .05,
-                Math.min(.9, this.opacity)
-            );
 
             ctx.beginPath();
 
@@ -283,7 +725,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 Math.PI * 2
             );
 
-            ctx.fillStyle = `rgba(235, 190, 104, ${alpha})`;
+            ctx.fillStyle =
+                `rgba(235,190,104,${this.opacity})`;
 
             ctx.shadowBlur = this.size * 7;
             ctx.shadowColor = "#d6ad55";
@@ -325,235 +768,22 @@ document.addEventListener("DOMContentLoaded", () => {
     createParticles();
     animateParticles();
 
-
     /* ======================================
-       FEATURE CARD CINEMATIC ENTRANCE
+       START EXPERIENCE
     ====================================== */
-
-    function animateScene(index) {
-
-        if (index !== 2) return;
-
-        const cards = document.querySelectorAll(".feature-card");
-
-        cards.forEach((card, i) => {
-
-            card.animate([
-
-                {
-                    opacity: 0,
-                    transform:
-                        `translate3d(${i % 2 === 0 ? -180 : 180}px,
-                        -220px, -350px) rotateX(65deg) rotateZ(${i % 2 === 0 ? -45 : 45}deg) scale(.4)`,
-                    filter: "blur(12px)"
-                },
-
-                {
-                    opacity: 1,
-                    transform:
-                        "translate3d(0,0,0) rotateX(0deg) rotateZ(0deg) scale(1)",
-                    filter: "blur(0px)"
-                }
-
-            ], {
-
-                duration: 1150 + i * 160,
-
-                delay: i * 130,
-
-                easing: "cubic-bezier(.16,1,.3,1)",
-
-                fill: "both"
-
-            });
-
-        });
-
-    }
-
-
-    /* ======================================
-       CINEMATIC SOUND ENGINE
-       ORIGINAL SYNTHESIZED SOUND EFFECTS
-    ====================================== */
-
-    function initializeAudio() {
-
-        if (audioContext) return;
-
-        const AudioEngine =
-            window.AudioContext || window.webkitAudioContext;
-
-        if (!AudioEngine) return;
-
-        audioContext = new AudioEngine();
-
-    }
-
-    function playTone(
-        frequency,
-        duration,
-        volume = .08,
-        type = "sine",
-        delay = 0
-    ) {
-
-        if (!soundEnabled || !audioContext) return;
-
-        const oscillator = audioContext.createOscillator();
-
-        const gain = audioContext.createGain();
-
-        oscillator.type = type;
-
-        oscillator.frequency.setValueAtTime(
-            frequency,
-            audioContext.currentTime + delay
-        );
-
-        gain.gain.setValueAtTime(
-            .001,
-            audioContext.currentTime + delay
-        );
-
-        gain.gain.exponentialRampToValueAtTime(
-            volume,
-            audioContext.currentTime + delay + .08
-        );
-
-        gain.gain.exponentialRampToValueAtTime(
-            .001,
-            audioContext.currentTime + delay + duration
-        );
-
-        oscillator.connect(gain);
-
-        gain.connect(audioContext.destination);
-
-        oscillator.start(audioContext.currentTime + delay);
-
-        oscillator.stop(
-            audioContext.currentTime + delay + duration + .1
-        );
-
-    }
-
-    function playTransitionSound() {
-
-        playTone(110, .7, .07, "sine");
-        playTone(220, .6, .035, "triangle", .05);
-        playTone(440, .35, .025, "sine", .12);
-
-    }
-
-    function playWelcomeSound() {
-
-        playTone(65, 1.5, .11, "sine");
-        playTone(130, 1.2, .06, "triangle", .1);
-        playTone(196, 1, .04, "sine", .3);
-        playTone(392, .8, .035, "triangle", .6);
-
-    }
-
-    function updateSoundUI() {
-
-        soundIcon.textContent = soundEnabled ? "♫" : "♪";
-
-        soundText.textContent =
-            soundEnabled ? "SOUND ON" : "SOUND OFF";
-
-    }
-
-    soundToggle.addEventListener("click", async () => {
-
-        initializeAudio();
-
-        if (!audioContext) return;
-
-        if (audioContext.state === "suspended") {
-            await audioContext.resume();
-        }
-
-        soundEnabled = !soundEnabled;
-
-        updateSoundUI();
-
-        if (soundEnabled) {
-            playWelcomeSound();
-        }
-
-    });
-
-
-    /* ======================================
-       SCENE-SPECIFIC REVEALS
-    ====================================== */
-
-    const sceneObservers = new MutationObserver(() => {
-
-        const active = scenes[currentScene];
-
-        if (!active) return;
-
-        const elements = active.querySelectorAll(
-            ".eyebrow, .cinematic-heading, .profile-name, .college-title, .final-logo, .large-description"
-        );
-
-        elements.forEach((element, index) => {
-
-            element.animate([
-
-                {
-                    opacity: 0,
-                    transform: "translateY(22px)",
-                    filter: "blur(7px)"
-                },
-
-                {
-                    opacity: 1,
-                    transform: "translateY(0)",
-                    filter: "blur(0)"
-                }
-
-            ], {
-
-                duration: 900,
-                delay: index * 130,
-                easing: "cubic-bezier(.16,1,.3,1)",
-                fill: "both"
-
-            });
-
-        });
-
-    });
-
-    scenes.forEach(scene => {
-
-        sceneObservers.observe(scene, {
-            attributes: true,
-            attributeFilter: ["class"]
-        });
-
-    });
-
-
-    /* ======================================
-       INITIALIZE EXPERIENCE
-    ====================================== */
-
-    showScene(0);
 
     updateSoundUI();
 
+    showScene(0);
+
     console.log(
-        "%cROAMX — NSITE 2K26",
-        "color:#d6ad55;font-size:24px;font-weight:bold;"
+        "%cROAMX — GOLD CINEMATIC EXPERIENCE",
+        "color:#d6ad55;font-size:22px;font-weight:bold"
     );
 
     console.log(
-        "%cTHE GOLDEN EXPO EXPERIENCE",
-        "color:#e8d2a0;font-size:13px;"
+        "%cNSITE 2K26 | SOUND ENGINE INITIALIZED",
+        "color:#e8d2a0;font-size:12px"
     );
 
 });
