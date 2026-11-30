@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080706">
+
+    <title>ROAMX | NSITE 2K26 Expo Experience</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- CINEMATIC BACKGROUND -->
+    <div class="universe">
+        <div class="ambient-glow"></div>
+        <div class="golden-orb"></div>
+        <div class="light-beam"></div>
+        <canvas id="particleCanvas"></canvas>
+    </div>
+
+    <!-- TOP INFORMATION -->
+    <header class="topbar">
+        <div class="top-brand">
+            <span class="brand-symbol">R</span>
+            <span>ROAMX</span>
+        </div>
+
+        <div class="top-event">
+            NSITE <span>2K26</span>
+        </div>
+
+        <button id="soundToggle" class="sound-button">
+            <span id="soundIcon">♪</span>
+            <span id="soundText">SOUND OFF</span>
+        </button>
+    </header>
+
+
+    <!-- SCENE 01 : CINEMATIC INTRO -->
+    <main>
+
+        <section class="scene active" id="scene1">
+
+            <div class="intro-content">
+
+                <p class="eyebrow reveal">
+                    A NEW DIMENSION OF INNOVATION
+                </p>
+
+                <div class="energy-ring"></div>
+
+                <h1 class="hero-logo">
+                    <span>R</span>OAMX
+                </h1>
+
+                <div class="hero-line"></div>
+
+                <p class="hero-subtitle">
+                    REIMAGINING THE FUTURE OF OUR CITIES
+                </p>
+
+                <p class="intro-description">
+                    AN INNOVATION EXPERIENCE BY SABARISH P
+                </p>
+
+                <button class="gold-button" data-next="scene2">
+                    <span>ENTER THE EXPERIENCE</span>
+                    <span class="button-arrow">↗</span>
+                </button>
+
+            </div>
+
+            <div class="scene-counter">
+                01 <span>/ 07</span>
+            </div>
+
+        </section>
+
+
+        <!-- SCENE 02 : WELCOME -->
+        <section class="scene" id="scene2">
+
+            <div class="section-content">
+
+                <p class="eyebrow">THE MOMENT OF INNOVATION</p>
+
+                <h2 class="cinematic-heading">
+                    WELCOME TO
+                    <span>NSITE 2K26</span>
+                </h2>
+
+                <div class="gold-divider"></div>
+
+                <p class="large-description">
+                    WHERE IDEAS BECOME INNOVATIONS.
+                    WHERE INNOVATIONS CREATE IMPACT.
+                </p>
+
+                <p class="small-description">
+                    SCIENCE · TECHNOLOGY · CREATIVITY · TOMORROW
+                </p>
+
+                <button class="gold-button" data-next="scene3">
+                    DISCOVER ROAMX <span>↗</span>
+                </button>
+
+            </div>
+
+            <div class="scene-counter">02 <span>/ 07</span></div>
+
+        </section>
+
+
+        <!-- SCENE 03 : FEATURES -->
+        <section class="scene" id="scene3">
+
+            <div class="section-content features-section">
+
+                <p class="eyebrow">ONE PLATFORM. MULTIPLE POSSIBILITIES.</p>
+
+                <h2 class="cinematic-heading">
+                    EXPLORE THE
+                    <span>ROAMX UNIVERSE</span>
+                </h2>
+
+                <div class="feature-stage">
+
+                    <div class="feature-card card-one">
+                        <span class="feature-number">01</span>
+                        <span class="feature-icon">⌖</span>
+                        <h3>LIVE MAP</h3>
+                        <p>LOCATION & NAVIGATION</p>
+                    </div>
+
+                    <div class="feature-card card-two">
+                        <span class="feature-number">02</span>
+                        <span class="feature-icon">◉</span>
+                        <h3>ROAMX AIR</h3>
+                        <p>ENVIRONMENTAL INTELLIGENCE</p>
+                    </div>
+
+                    <div class="feature-card card-three">
+                        <span class="feature-number">03</span>
+                        <span class="feature-icon">◎</span>
+                        <h3>WORLD WATCH</h3>
+                        <p>GLOBAL SDG NEWS</p>
+                    </div>
+
+                    <div class="feature-card card-four">
+                        <span class="feature-number">04</span>
+                        <span class="feature-icon">✧</span>
+                        <h3>SAFETY CENTRE</h3>
+                        <p>EMERGENCY AWARENESS</p>
+                    </div>
+
+                    <div class="feature-card card-five">
+                        <span class="feature-number">05</span>
+                        <span class="feature-icon">⌘</span>
+                        <h3>VILLAGE INTELLIGENCE</h3>
+                        <p>RURAL DEVELOPMENT</p>
+                    </div>
+
+                    <div class="feature-card card-six">
+                        <span class="feature-number">06</span>
+                        <span class="feature-icon">◈</span>
+                        <h3>POLLUTION MONITOR</h3>
+                        <p>ENVIRONMENTAL AWARENESS</p>
+                    </div>
+
+                </div>
+
+                <button class="gold-button" data-next="scene4">
+                    MEET THE CREATOR <span>↗</span>
+                </button>
+
+            </div>
+
+            <div class="scene-counter">03 <span>/ 07</span></div>
+
+        </section>
+
+
+        <!-- SCENE 04 : STUDENT INTRODUCTION -->
+        <section class="scene" id="scene4">
+
+            <div class="profile-content">
+
+                <p class="eyebrow">THE MIND BEHIND THE VISION</p>
+
+                <div class="profile-monogram">SP</div>
+
+                <h2 class="profile-name">SABARISH P</h2>
+
+                <p class="profile-role">
+                    PROJECT DESIGNER & DEVELOPER
+                </p>
+
+                <div class="gold-divider"></div>
+
+                <div class="profile-details">
+                    <div>
+                        <span>DEGREE</span>
+                        <strong>B.TECH</strong>
+                    </div>
+
+                    <div>
+                        <span>DEPARTMENT</span>
+                        <strong>INFORMATION TECHNOLOGY</strong>
+                    </div>
+
+                    <div>
+                        <span>YEAR</span>
+                        <strong>2026</strong>
+                    </div>
+                </div>
+
+                <button class="gold-button" data-next="scene5">
+                    THE INSTITUTION <span>↗</span>
+                </button>
+
+            </div>
+
+            <div class="scene-counter">04 <span>/ 07</span></div>
+
+        </section>
+
+
+        <!-- SCENE 05 : COLLEGE -->
+        <section class="scene" id="scene5">
+
+            <div class="section-content college-content">
+
+                <p class="eyebrow">THE FOUNDATION OF INNOVATION</p>
+
+                <h2 class="college-title">
+                    NEHRU
+                    <span>INSTITUTE OF TECHNOLOGY</span>
+                </h2>
+
+                <div class="gold-divider"></div>
+
+                <p class="college-location">
+                    COIMBATORE · TAMIL NADU · INDIA
+                </p>
+
+                <p class="large-description">
+                    LEARNING TODAY.
+                    LEADING TOMORROW.
+                </p>
+
+                <button class="gold-button" data-next="scene6">
+                    OUR VISION <span>↗</span>
+                </button>
+
+            </div>
+
+            <div class="scene-counter">05 <span>/ 07</span></div>
+
+        </section>
+
+
+        <!-- SCENE 06 : PROJECT VISION -->
+        <section class="scene" id="scene6">
+
+            <div class="section-content">
+
+                <p class="eyebrow">UNITED BY A BETTER TOMORROW</p>
+
+                <h2 class="cinematic-heading">
+                    BUILT AROUND
+                    <span>SDG 11</span>
+                </h2>
+
+                <div class="gold-divider"></div>
+
+                <p class="large-description">
+                    SUSTAINABLE CITIES AND COMMUNITIES
+                </p>
+
+                <p class="small-description">
+                    SMARTER COMMUNITIES · SAFER ENVIRONMENTS
+                    · SUSTAINABLE DEVELOPMENT
+                </p>
+
+                <button class="gold-button" data-next="scene7">
+                    EXPERIENCE THE FUTURE <span>↗</span>
+                </button>
+
+            </div>
+
+            <div class="scene-counter">06 <span>/ 07</span></div>
+
+        </section>
+
+
+        <!-- SCENE 07 : FINAL REVEAL -->
+        <section class="scene" id="scene7">
+
+            <div class="final-content">
+
+                <p class="eyebrow">THE FUTURE IS WAITING</p>
+
+                <h1 class="final-logo">ROAMX</h1>
+
+                <div class="gold-divider"></div>
+
+                <h2>YOUR CITY. YOUR FUTURE.</h2>
+
+                <p>
+                    EXPLORE THE PLATFORM.
+                    EXPERIENCE THE POSSIBILITIES.
+                </p>
+
+                <a
+                    href="https://peterparker765890-star.github.io/roamx-live-city/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="gold-button launch-button"
+                >
+                    LAUNCH ROAMX <span>↗</span>
+                </a>
+
+                <div class="final-credit">
+                    DESIGNED & DEVELOPED BY SABARISH P
+                    <br>
+                    B.TECH INFORMATION TECHNOLOGY · 2026
+                </div>
+
+            </div>
+
+            <div class="scene-counter">07 <span>/ 07</span></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- PRESENTATION CONTROLS -->
+    <footer class="presentation-controls">
+
+        <button id="previousScene" aria-label="Previous scene">←</button>
+
+        <div class="progress-track">
+            <div id="progressBar"></div>
+        </div>
+
+        <button id="nextScene" aria-label="Next scene">→</button>
+
+        <span class="keyboard-hint">USE ← → TO NAVIGATE</span>
+
+        <button id="fullscreenButton" aria-label="Toggle fullscreen">
+            ⛶
+        </button>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>
